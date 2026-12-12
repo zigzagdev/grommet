@@ -241,6 +241,43 @@ describe('SelectMultiple', () => {
     expect(container.firstChild).toMatchSnapshot();
   });
 
+  test('children render function returning null does not crash', async () => {
+    const user = userEvent.setup();
+    render(
+      <Grommet>
+        <SelectMultiple options={['one', 'two']}>
+          {(option: string) =>
+            option === 'one' ? null : <span>{option}</span>
+          }
+        </SelectMultiple>
+      </Grommet>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Open Drop/i }));
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    expect(screen.getByText('two')).toBeInTheDocument();
+  });
+
+  test('option rendered as null by children is selectable', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    render(
+      <Grommet>
+        <SelectMultiple options={['one', 'two']} onChange={onChange}>
+          {(option: string) =>
+            option === 'one' ? null : <span>{option}</span>
+          }
+        </SelectMultiple>
+      </Grommet>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Open Drop/i }));
+    await user.click(screen.getAllByRole('option')[0]);
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ option: 'one', value: ['one'] }),
+    );
+  });
+
   test('placeholder', () => {
     const { container } = render(
       <Grommet>

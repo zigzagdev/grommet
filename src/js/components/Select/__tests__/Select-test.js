@@ -252,6 +252,60 @@ describe('Select', () => {
     expect(window.scrollTo).toHaveBeenCalled();
   });
 
+  test('children render function returning null does not crash', () => {
+    render(
+      <Grommet>
+        <Select
+          id="test-select"
+          options={['one', 'two']}
+          // a render function may skip custom rendering for some options
+          // by returning null
+        >
+          {(option) => (option === 'one' ? null : <span>{option}</span>)}
+        </Select>
+      </Grommet>,
+    );
+
+    expect(() =>
+      fireEvent.click(screen.getByRole('button', { name: /Open Drop/i })),
+    ).not.toThrow();
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    expect(screen.getByText('two')).toBeInTheDocument();
+  });
+
+  test('children render function returning null for every option', () => {
+    render(
+      <Grommet>
+        <Select id="test-select" options={['one', 'two']}>
+          {() => null}
+        </Select>
+      </Grommet>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Open Drop/i }));
+    // falls back to the default option label
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    expect(screen.getByRole('option', { name: 'one' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'two' })).toBeInTheDocument();
+  });
+
+  test('option rendered as null by children is selectable', () => {
+    const onChange = jest.fn();
+    render(
+      <Grommet>
+        <Select id="test-select" options={['one', 'two']} onChange={onChange}>
+          {(option) => (option === 'one' ? null : <span>{option}</span>)}
+        </Select>
+      </Grommet>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Open Drop/i }));
+    fireEvent.click(screen.getByRole('option', { name: 'one' }));
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ option: 'one', value: 'one' }),
+    );
+  });
+
   test('size', () => {
     const { container } = render(
       <Grommet>

@@ -480,7 +480,7 @@ const SelectContainer = forwardRef(
                     });
                     if (
                       typeof child === 'string' ||
-                      (child.props &&
+                      (child?.props &&
                         child.props.children &&
                         typeof child.props.children === 'string')
                     )
